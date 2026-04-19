@@ -9,7 +9,6 @@ import os
 import sys
 import json
 import shutil
-import pickle
 import argparse
 from pathlib import Path
 from datetime import datetime
@@ -27,7 +26,7 @@ SCOPES = ['https://www.googleapis.com/auth/youtube.upload']
 
 # 設定ファイルのパス
 SCRIPT_DIR = Path(__file__).parent.resolve()
-TOKEN_FILE = SCRIPT_DIR / 'token.pickle'
+TOKEN_FILE = SCRIPT_DIR / 'token.json'
 CLIENT_SECRETS_FILE = SCRIPT_DIR / 'client_secrets.json'
 
 
@@ -49,8 +48,7 @@ def get_authenticated_service():
 
     # 保存済みのトークンを読み込む
     if TOKEN_FILE.exists():
-        with open(TOKEN_FILE, 'rb') as token:
-            credentials = pickle.load(token)
+        credentials = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
 
     # トークンがないか期限切れの場合は再認証
     if not credentials or not credentials.valid:
@@ -66,9 +64,9 @@ def get_authenticated_service():
                 str(CLIENT_SECRETS_FILE), SCOPES)
             credentials = flow.run_local_server(port=8080)
 
-        # トークンを保存
-        with open(TOKEN_FILE, 'wb') as token:
-            pickle.dump(credentials, token)
+        # トークンをJSON形式で保存（refresh_tokenを確実に保持）
+        with open(TOKEN_FILE, 'w') as token:
+            token.write(credentials.to_json())
 
     return build('youtube', 'v3', credentials=credentials)
 

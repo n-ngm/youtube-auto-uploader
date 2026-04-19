@@ -1,6 +1,6 @@
 # 認証情報（絶対にコミットしない）
 client_secrets.json
-token.pickle
+token.json
 .env
 
 # Python
